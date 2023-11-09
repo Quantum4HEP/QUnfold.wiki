@@ -8,5 +8,5 @@ Work in progress...
 
 ## List of twiki pages
 
-- [Model description](#model-description)
-- [How to use](#how-to-use)
+- [Model description](https://github.com/JustWhit3/QUnfold/wiki/Model-description)
+- [How to use](https://github.com/JustWhit3/QUnfold/wiki/How-to-use)
