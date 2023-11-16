@@ -8,5 +8,5 @@ Work in progress...
 
 ## List of twiki pages
 
-- [Model description](https://github.com/JustWhit3/QUnfold/wiki/Model-description)
-- [How to use](https://github.com/JustWhit3/QUnfold/wiki/How-to-use)
+- [Model description](https://github.com/JustWhit3/QUnfold/wiki/Model-description): detailed mathematical model description of the quantum unfolding implemented in `QUnfold`.
+- [How to use](https://github.com/JustWhit3/QUnfold/wiki/How-to-use): detailed guides about how to use the library.
