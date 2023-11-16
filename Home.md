@@ -4,7 +4,7 @@
 
 ## Summary
 
-Work in progress...
+In this wiki a detailed description of the `QUnfold` model and features is provided.
 
 ## List of twiki pages
 
