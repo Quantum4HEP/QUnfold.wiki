@@ -1,5 +1,3 @@
-# QUnfold mathematical model
-
 ## Table of contents
 
 - [What is unfolding?](#what-is-unfolding)
