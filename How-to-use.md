@@ -113,9 +113,9 @@ In the produced plots error are computed as the $\sqrt{N}$ where $N$ is the numb
 
 :warning: This is an approximated result which will be improved in future using a more precise method.
 
-$\Chi^2$ are also computed among the unfolded and the truth distribution, in order to check how well the unfolding has converged.
+$\chi^2$ are also computed among the unfolded and the truth distribution, in order to check how well the unfolding has converged.
 
-:warning: This $\Chi^2$ are computed without considering covariance and correlation matrices, but both them will be added very soon.
+:warning: This $\chi^2$ are computed without considering covariance and correlation matrices, but both them will be added very soon.
 
 ## ROOT converters
 
