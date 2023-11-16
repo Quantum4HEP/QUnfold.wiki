@@ -61,8 +61,8 @@ Input vectors (distributions) of this hamiltonian have to be encoded in binary f
 
 The complexity of the problem is proportional to the number of bins $N_{\text {bins }}$ of the considered distribution, since we require at least one logical qubit for each bin, and to the logarithm in base 2 of the $N_{\text {entries }}$. Therefore:
 
-$N_{\text{log-qubits} } \propto N_{\text {bins }} \cdot \log _2\left(N_{\text {entries }}\right)$
+$N_{\text{log-qubits} } \propto N_{\text {bins }} \cdot \log_2\left(N_{\text {entries }}\right)$
 
-This is directly obtained from the binary encoding procedure. While the $N_{\text {bins }}$ are fixed and cannot be optimized, the $\log _2\left(N_{\text {entries }}\right)$ term can be improved and this task is currently work in progress.
+This is directly obtained from the binary encoding procedure. While the $N_{\text {bins }}$ are fixed and cannot be optimized, the $\log_2\left(N_{\text {entries }}\right)$ term can be improved and this task is currently work in progress.
 
 However, this limit on the required number of logical qubits is very high: for example, if we have a distribution with 70 bins (which is a very high number in particle physics) and 1.000.000 entries we need $N_{\text{log-qubits} } \approx 1400$, but D-Wave quantum annealer currently has 5000+ qubits available, so the unfolding can be can be broadly solved in any real case application.
