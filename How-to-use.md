@@ -12,30 +12,45 @@ To construct a `QUnfoldQUBO` object you must provide measured distribution, resp
 ```python
 import numpy as np
 
-# Data variables
-num_entries = 4000
+# Set data parameters
+num_entries = 40000
 num_bins = 16
 min_bin = -8.0
 max_bin = 8.0
-
-# Generate random true data
-true_data = np.random.normal(loc=0.0, scale=1.8, size=num_entries)
-
-# Apply gaussian smearing to get measured data
-smearing = np.random.normal(loc=-0.3, scale=0.5, size=num_entries)
-meas_data = true_data + smearing
-
-# Generate truth and measured histograms
 bins = np.linspace(min_bin, max_bin, num_bins + 1)
-truth, _ = np.histogram(true_data, bins=bins)
-meas, _ = np.histogram(meas_data, bins=bins)
+
+# Set random generation parameters
+seed = 42
+np.random.seed(seed)
+mean = 0.0
+std = 2.6
+mean_smear = -0.3
+std_smear = 0.5
 
 # Generate and normalize response matrix
-response, _, _ = np.histogram2d(meas_data, true_data, bins=bins)
-response /= truth + 1e-6
+mc_data = np.random.normal(loc=mean, scale=std, size=num_entries)
+reco_data = mc_data + np.random.normal(loc=mean_smear, scale=std_smear, size=num_entries)
+response, _, _ = np.histogram2d(reco_data, mc_data, bins=bins)
+
+# Generate random true data
+true_data = np.random.normal(loc=mean, scale=std, size=num_entries)
+
+# Apply gaussian smearing to get measured data
+meas_data = true_data + np.random.normal(loc=mean_smear, scale=std_smear, size=num_entries)
+
+# Generate truth and measured histograms
+true, _ = np.histogram(true_data, bins=bins)
+measured, _ = np.histogram(meas_data, bins=bins)
 ```
 
-:warning: The response matrix must be normalized before unfolding, this is required for the correct binary encoding procedure. This requirement doesn't have a classical counterpart. There are work in progress [plans](https://github.com/JustWhit3/QUnfold/issues/10) to implement this automatically inside the class.
+The response matrix must be normalized before unfolding, this is required for the correct binary encoding procedure. In case your default response matrix is not normalized, you can normalize it in this way:
+
+```python
+from QUnfold.utility import normalize_response
+
+mc_truth, _ = np.histogram(mc_data, bins=bins) # Bin entries of mc_data
+response = normalize_response(response, mc_truth)
+```
 
 Now you can prepare the unfolder:
 
@@ -43,9 +58,10 @@ Now you can prepare the unfolder:
 from QUnfold import QUnfoldQUBO
 
 unfolder = QUnfoldQUBO(response, meas, lam=0.1)
+unfolder.initialize_qubo_model()
 ```
 
-at this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
+Now this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
 
 ```python
 unfolded_SA = unfolder.solve_simulated_annealing(num_reads=100)

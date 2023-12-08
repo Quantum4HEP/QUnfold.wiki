@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/JustWhit3/QUnfold/blob/main/img/repository/logo.png" alt="Logo">
+  <img src="https://github.com/JustWhit3/QUnfold/blob/main/logo.png" alt="Logo">
 </p>
 
 ## Summary
