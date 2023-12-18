@@ -61,7 +61,13 @@ unfolder = QUnfoldQUBO(response, meas, lam=0.1)
 unfolder.initialize_qubo_model()
 ```
 
-Now this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
+Once the model has been initialized, in order to have an idea of the complexity of the problem, you can print the number of logical qubits required to unfold:
+
+```python
+print(unfolder.num_log_qubits)
+```
+
+From this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
 
 ```python
 unfolded_SA = unfolder.solve_simulated_annealing(num_reads=100)
