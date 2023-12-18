@@ -1,6 +1,7 @@
 ## Table of contents
 
 - [Unfold with QUnfoldQUBO](#unfold-with-qunfoldqubo)
+- [Error computation](#error-computation)
 - [Hyperparametrization](#hyperparametrization)
 - [Plot result](#plot-result)
 - [ROOT converters](#rootconverters)
@@ -70,15 +71,17 @@ print(unfolder.num_log_qubits)
 From this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
 
 ```python
-unfolded_SA = unfolder.solve_simulated_annealing(num_reads=100)
+unfolded_SA, error_SA = unfolder.solve_simulated_annealing(num_reads=100)
 ```
 
-:warning: The `num_reads` parameter is used to better approximate the real solution of the problem: the larger it is, the more precise it is the solution. However, a too large value can lead to a consistent loss in the time performances. Our suggestion is to keep it among 100 and 200 reads maximum.
+The `num_reads` parameter is used to compute a more precise solution: the unfolding is performed for each read and at the end the mean value of each unfolding, performed over the total value of `num_reads`, is obtained.
+
+better approximate the real solution of the problem: the larger it is, the more precise it is the solution. However, a too large value can lead to a consistent loss in the time performances. Our suggestion is to keep it among 100 and 200 reads maximum.
 
 If instead the unfolding is performed using the hybrid solver you need to use this method:
 
 ```python
-unfolded_HYB = unfolder.solve_hybrid_solver()
+unfolded_HYB, error_HYB = unfolder.solve_hybrid_solver()
 ```
 
 and in this way you would require being connected to a D-Wave quantum computer.
@@ -88,6 +91,13 @@ If you want to print the ground-state energy of the solution:
 ```python
 unfolder.compute_energy(unfolded_HYB)
 ```
+
+## Error computation
+
+The error is computed differently regarding the type of unfolding which is performed:
+
+- Simulated annealing: the error is computed as the standard deviation of the mean value obtained after the `num_reads` procedure.
+- Hybrid solver: work in progress.
 
 ## Hyperparametrization
 
@@ -113,6 +123,7 @@ plotter = QUnfoldPlotter(
     measured=meas,
     truth=truth,
     unfolded=unfolded_SA,
+    error=error_SA,
     binning=bins,
 )
 ```
@@ -131,13 +142,9 @@ plotter.saveResponse("img/examples/numpy_simulated_annealing/response.png")
 plotter.savePlot("img/examples/numpy_simulated_annealing/comparison.png", "SA")
 ```
 
-In the produced plots error are computed as the $\sqrt{N}$ where $N$ is the number of entries for each bin. 
+$\chi^2$ are computed among the unfolded and the truth distribution, in order to check how well the unfolding has converged.
 
-:warning: This is an approximated result which will be improved in future using a more precise method.
-
-$\chi^2$ are also computed among the unfolded and the truth distribution, in order to check how well the unfolding has converged.
-
-:warning: This $\chi^2$ are computed without considering covariance and correlation matrices, but both them will be added very soon.
+:warning: This $\chi^2$ are computed without considering covariance and correlation matrices for the moment.
 
 ## ROOT converters
 
