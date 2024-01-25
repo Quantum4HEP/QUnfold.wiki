@@ -78,10 +78,11 @@ The `num_reads` parameter is used to compute a more precise solution: the unfold
 
 better approximate the real solution of the problem: the larger it is, the more precise it is the solution. However, a too large value can lead to a consistent loss in the time performances. Our suggestion is to keep it among 100 and 200 reads maximum.
 
-If instead the unfolding is performed using the hybrid solver you need to use this method:
+If instead the unfolding is performed using the hybrid or quantum solver you need to use this method:
 
 ```python
 unfolded_HYB, error_HYB = unfolder.solve_hybrid_solver()
+unfolded_QNT, error_QNT = unfolder.solve_quantum_annealing(num_reads=100)
 ```
 
 and in this way you would require being connected to a D-Wave quantum computer.
