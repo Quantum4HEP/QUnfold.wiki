@@ -2,7 +2,7 @@
 
 - [Unfold with QUnfoldQUBO](#unfold-with-qunfoldqubo)
 - [Error computation](#error-computation)
-- [Hyperparametrization](#hyperparametrization)
+- [$\chi^2$ computation](#chi2-computation)
 - [Plot result](#plot-result)
 - [ROOT converters](#rootconverters)
 
@@ -65,24 +65,26 @@ unfolder.initialize_qubo_model()
 Once the model has been initialized, in order to have an idea of the complexity of the problem, you can print the number of logical qubits required to unfold:
 
 ```python
-print(unfolder.num_log_qubits)
+unfolder.num_log_qubits
 ```
 
 From this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
 
 ```python
-unfolded_SA, error_SA = unfolder.solve_simulated_annealing(num_reads=100)
+unfolded_SA, error_SA, cov_SA, corr_SA = unfolder.solve_simulated_annealing(num_reads=10, num_toys=100)
 ```
 
-The `num_reads` parameter is used to compute a more precise solution: the unfolding is performed for each read and at the end the mean value of each unfolding, performed over the total value of `num_reads`, is obtained.
+The solver returns the unfolded distribution with the corresponding error and covariance and correlation matrices for $\Chi^2$ computation.
 
-better approximate the real solution of the problem: the larger it is, the more precise it is the solution. However, a too large value can lead to a consistent loss in the time performances. Our suggestion is to keep it among 100 and 200 reads maximum.
+The `num_reads` parameter is used to compute a more precise solution: the unfolding is performed for each read and at the end the best value of the unfolding which correspond to the solution with minimal energy is keep. However, a too large value of this parameter can lead to a consistent loss in the time performances.
+
+The `num_toys` parameter is related to the error computation and will be explained in the [next](#error-computation) section.
 
 If instead the unfolding is performed using the hybrid or quantum solver you need to use this method:
 
 ```python
-unfolded_HYB, error_HYB = unfolder.solve_hybrid_solver()
-unfolded_QNT, error_QNT = unfolder.solve_quantum_annealing(num_reads=100)
+unfolded_HYB, error_HYB, cov_HYB, corr_HYB = unfolder.solve_hybrid_solver(num_toys=100)
+unfolded_QNT, error_QNT, cov_QNT, corr_QNT = unfolder.solve_quantum_annealing(num_reads=100, num_toys=100)
 ```
 
 and in this way you would require being connected to a D-Wave quantum computer.
@@ -93,24 +95,41 @@ If you want to print the ground-state energy of the solution:
 unfolder.compute_energy(unfolded_HYB)
 ```
 
-## Error computation
-
-The error is computed differently regarding the type of unfolding which is performed:
-
-- Simulated annealing: the error is computed as the standard deviation of the mean value obtained after the `num_reads` procedure.
-- Hybrid solver: work in progress.
-
-## Hyperparametrization
-
-If you are not sure which lambda value you need in order to converge to the correct solution you can pass a list to the `QUnfoldQUBO` constructor:
+Finally, to get $\Chi^2$ with respect to the truth distribution:
 
 ```python
-unfolder = QUnfoldQUBO(response, meas, lam=range(0.1, 1.0, 0.1))
+compute_chi2(unfolded_SA, truth, cov_SA)
 ```
 
-in this way a raw hyperparametrization will be performed in order to find the best solution: the unfolding is computed for each $\lambda$ value and the result with the lowest ground-state energy is keept.
+## Error computation
 
-:warning: This feature is currently work in progress.
+The error of the unfolded distribution can be computed in two different ways
+
+- **Standard**: if the `num_toys` parameter is set to 1 the STD of the number of entries of each bin is used as error in each bin. In this case, covariance and correlation matrices are set to `None`.
+- **Toys procedure**: if the `num_toys` parameter is set to a value N larger of 1, N pseudo-experiments are performed. In each iteration, a smearing is added to the measured distribution and the unfolding procedure is repeated every time. At the end, the covariance and correlation matrices are extracted from the results of each iteration and the error is computed as the square-root of the diagonal of the covariance matrix.
+
+The mathematical formula used to compute the covariance matrix is the following:
+
+$\text{cov}(X, Y) = \frac{\sum_{i=1}^{n} (X_i - \bar{X})(Y_i - \bar{Y})}{n-1}$
+
+where:
+- $n$ is the number of observations
+- $X_i$ and $Y_i$ are individual observations in variables $X$ and $Y$,
+- $\bar{X}$ and $\bar{Y}$ are the means of variables $X$ and $Y$, respectively.
+
+While the correlation matrix is computed as:
+
+$\text{corr}(X, Y) = \frac{\text{cov}(X, Y)}{\sigma_X \cdot \sigma_Y}$
+
+where $\sigma_X$ and $\sigma_Y$ are the standard deviations of $X$ and $Y$, respectively.
+
+## $\chi^2$ computation
+
+$\Chi^2$ is computed in two different ways:
+
+- **Covariance is None**: in this case a simple $\Chi^2$ test-statistic is performed using the [Scipy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html) pre-built function.
+- **Covariance is not None**: in this case the following formula is used: $\Chi^2 = V^T \times Cov^{-1} \times V$
+where $V$ is the vector of residuals, defined as the difference between the measured and the truth distribution.
 
 ## QUnfoldPlotter
 
@@ -118,6 +137,7 @@ After unfolding, you can plot the result in your own way, but if you want to qui
 
 ```python
 from QUnfold import QUnfoldPlotter
+from QUnfold.utility import compute_chi2
 
 plotter = QUnfoldPlotter(
     response=response,
@@ -126,6 +146,7 @@ plotter = QUnfoldPlotter(
     unfolded=unfolded_SA,
     error=error_SA,
     binning=bins,
+    chi2=compute_chi2(unfolded_SA, truth, cov_SA),
 )
 ```
 
@@ -142,10 +163,6 @@ or to save it:
 plotter.saveResponse("img/examples/numpy_simulated_annealing/response.png")
 plotter.savePlot("img/examples/numpy_simulated_annealing/comparison.png", "SA")
 ```
-
-$\chi^2$ are computed among the unfolded and the truth distribution, in order to check how well the unfolding has converged.
-
-:warning: This $\chi^2$ are computed without considering covariance and correlation matrices for the moment.
 
 ## ROOT converters
 
