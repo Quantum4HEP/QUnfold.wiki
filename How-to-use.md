@@ -1,12 +1,19 @@
 ## Table of contents
 
 - [Unfold with QUnfoldQUBO](#unfold-with-qunfoldqubo)
+  - [Initial Setup](#initial-setup)
+  - [Simulated annealing](#simulated-annealing)
+  - [Hybrid solver](#hybrid-solver)
+  - [Quantum annealing](#quantum-annealing)
+  - [Other features](@other-features)
 - [Error computation](#error-computation)
 - [$\chi^2$ computation](#chi2-computation)
 - [Plot result](#plot-result)
 - [ROOT converters](#rootconverters)
 
 ## Unfold with QUnfoldQUBO
+
+### Initial Setup
 
 To construct a `QUnfoldQUBO` object you must provide measured distribution, response matrix and value of the regularization parameter. To generate random data for unfolding:
 
@@ -62,13 +69,11 @@ unfolder = QUnfoldQUBO(response, meas, lam=0.1)
 unfolder.initialize_qubo_model()
 ```
 
-Once the model has been initialized, in order to have an idea of the complexity of the problem, you can print the number of logical qubits required to unfold:
+From this moment you can choose how to unfold.
 
-```python
-unfolder.num_log_qubits
-```
+### Simulated annealing
 
-From this moment you can choose how to unfold. If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
+If the unfolding is performed using a simulated annealer (in this way you are not required being connected to a quantum computer since a D-Wave simulator is used):
 
 ```python
 unfolded_SA, error_SA, cov_SA, corr_SA = unfolder.solve_simulated_annealing(num_reads=10, num_toys=100)
@@ -80,14 +85,62 @@ The `num_reads` parameter is used to compute a more precise solution: the unfold
 
 The `num_toys` parameter is related to the error computation and will be explained in the [next](#error-computation) section.
 
-If instead the unfolding is performed using the hybrid or quantum solver you need to use this method:
+### Hybrid solver
+
+If the unfolding is performed using the hybrid solver you need to simply use this method instead:
 
 ```python
 unfolded_HYB, error_HYB, cov_HYB, corr_HYB = unfolder.solve_hybrid_solver(num_toys=100)
-unfolded_QNT, error_QNT, cov_QNT, corr_QNT = unfolder.solve_quantum_annealing(num_reads=100, num_toys=100)
 ```
 
 and in this way you would require being connected to a D-Wave quantum computer.
+
+### Quantum annealing
+
+Finally, if you want to use a full quantum solver you must proceed in this way:
+
+1) Set up the quantum device
+
+```python
+unfolder.set_quantum_device(
+    device_name="Advantage_system6.4",
+    dwave_token="<your_dwave_token>",
+)
+unfolder.set_graph_embedding()
+```
+
+Where:
+- `device_name` is the name of the quantum device you want to use. If not selected, the less busy D-Wave quantum device is used.
+- `dwave_token` is your personal access token got from the D-Wave platform.
+
+The first line of the code is used to setup the device, while the second one is used to prepare the graph for the problem embedding.
+
+2) Print extra information
+
+```python
+print("DWave_device =", unfolder._sampler.solver)
+print("num_physical_qubits =", unfolder.num_physical_qubits)
+```
+
+The number of physical qubits is very useful to understand how big your problem is (in terms of qubits) before proceeding with unfolding.
+
+3) Unfold:
+
+```python
+unfolded_QNT, error_QNT, cov_QNT, corr_QNT = unfolder.solve_quantum_annealing(num_reads=100, num_toys=100)
+```
+
+
+
+### Other features
+
+Once the model has been initialized, in order to have an idea of the complexity of the problem, you can print the number of logical qubits required to unfold:
+
+```python
+unfolder.num_log_qubits
+```
+
+This number is useful in the case of simulated annealing and hybrid solver because you don't have direct access to the number of physical qubits required.
 
 If you want to print the ground-state energy of the solution:
 
@@ -176,15 +229,15 @@ If you are using [ROOT](https://root.cern/), you can convert your inputs in orde
 Let's see a complete example:
 
 ```python
-from QUnfold.utility import TH1_to_array, TH2_to_array
+from QUnfold.utility import TH1_to_numpy, TH2_to_numpy
 
 # You load some input data as ROOT types
 # ...
 
 # Convert them for QUnfold input
-truth = TH1_to_array(truth)
-meas = TH1_to_array(meas)
-response = TH2_to_array(response)
+truth = TH1_to_numpy(truth)
+meas = TH1_to_numpy(meas)
+response = TH2_to_numpy(response)
 
 # Same as before
 # ...
@@ -193,9 +246,9 @@ response = TH2_to_array(response)
 If you are trying to convert a [`RooUnfold`](https://github.com/roofit-dev/RooUnfold) matrix:
 
 ```python
-from QUnfold.utility import TMatrix_to_array
+from QUnfold.utility import TMatrix_to_numpy
 
-response = TMatrix_to_array(response.Mresponse(norm=True))
+response = TMatrix_to_numpy(response.Mresponse(norm=True))
 ```
 
 this passage is required in order to keep the matrix correctly normalized.
